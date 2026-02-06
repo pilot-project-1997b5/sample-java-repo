@@ -1,0 +1,26 @@
+name: CI (EC2 Self-Hosted)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: pilot-project-1997b5/yanmar-workflow/.github/workflows/compile-java-ec2.yml@main
+    with:
+      java-version: '17'
+  
+  test:
+    needs: build
+    uses: pilot-project-1997b5/yanmar-workflow/.github/workflows/reusable-test-ec2.yml@main
+    with:
+      language: java
+
+  # Single matrix job example for EC2
+  test-matrix-ec2:
+    strategy:
+      fail-fast: false
+      matrix:
+        java-version: ['11', '17']
+    uses: pilot-project-1997b5/yanmar-workflow/.github/workflows/compile-java-ec2.yml@main
+    with:
+      java-version: ${{ matrix.java-version }}

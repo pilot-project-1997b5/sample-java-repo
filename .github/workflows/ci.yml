@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: pilot-project-1997b5/yanmar-workflow/.github/workflows/compile-java.yml@main
+    with:
+      java-version: '17'
+      build-tool: maven
+      build-command: "mvn clean package -DskipTests"
+      env-vars: '{"MAVEN_OPTS":"-Xmx2048m"}'
+  
+  test:
+    needs: build
+    uses: pilot-project-1997b5/yanmar-workflow/.github/workflows/reusable-test.yml@main
+    with:
+      test-command: "mvn test"
+      language: java
+
+  # Matrix strategy temporarily disabled - causes artifact naming conflict
+  # Will be re-enabled after yanmar-workflow PR is merged
+  # test-matrix:
+  #   strategy:
+  #     fail-fast: false
+  #     matrix:
+  #       java-version: ['11', '17', '21']
+  #   uses: pilot-project-1997b5/yanmar-workflow/.github/workflows/compile-java.yml@main
+  #   with:
+  #     java-version: ${{ matrix.java-version }}
+  #     build-tool: maven
